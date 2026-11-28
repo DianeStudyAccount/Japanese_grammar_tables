@@ -1,0 +1,1800 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kotoba Grid — Японская грамматика JLPT N5</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --accent: #f43f5e;
+      --accent-soft: rgba(244, 63, 94, 0.12);
+      --accent-medium: rgba(244, 63, 94, 0.22);
+      --accent-glow: rgba(244, 63, 94, 0.25);
+    }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #f8f8f7;
+      color: #18181b;
+    }
+    .font-jp {
+      font-family: 'Zen Maru Gothic', sans-serif;
+    }
+    .font-mono-code {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    /* Фуригана над иероглифами */
+    ruby {
+      ruby-position: over;
+      margin: 0 1px;
+    }
+    rt {
+      font-family: 'Zen Maru Gothic', sans-serif;
+      font-size: 0.62em;
+      font-weight: 500;
+      color: #52525b;
+      letter-spacing: 0.02em;
+      transition: opacity 0.2s ease;
+    }
+    body.hide-furigana rt {
+      opacity: 0;
+      user-select: none;
+    }
+    /* Подсветка активной карточки таблицы */
+    .workspace-card {
+      border: 2px solid var(--accent);
+      box-shadow: 0 20px 45px -12px var(--accent-glow), 0 4px 16px rgba(0, 0, 0, 0.04);
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .workspace-header {
+      background: linear-gradient(180deg, var(--accent-soft) 0%, #ffffff 100%);
+    }
+    /* Подсветка столбца при наведении */
+    .col-hovered {
+      background-color: var(--accent-soft) !important;
+      transition: background-color 0.12s ease;
+    }
+    .th-hovered {
+      background-color: var(--accent) !important;
+      color: #ffffff !important;
+      transition: background-color 0.12s ease, color 0.12s ease;
+    }
+    tr:hover td.col-hovered {
+      background-color: var(--accent-medium) !important;
+    }
+    /* Плавное появление карточки при переключении */
+    @keyframes popIn {
+      0% { opacity: 0.85; transform: translateY(4px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    .animate-pop {
+      animation: popIn 0.22s ease-out;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Баннер при открытии ссылки от преподавателя -->
+  <div id="sharedBanner" class="hidden bg-zinc-900 text-white px-4 py-2.5 text-sm flex items-center justify-between gap-3 flex-wrap">
+    <span>📚 Вы открыли подборку грамматических таблиц от преподавателя.</span>
+    <div class="flex items-center gap-2">
+      <button type="button" id="btnSaveShared" class="px-3 py-1 rounded-lg bg-rose-500 hover:bg-rose-600 text-white font-semibold text-xs transition">
+        Сохранить себе
+      </button>
+      <button type="button" id="btnResetShared" class="px-3 py-1 rounded-lg bg-zinc-700 hover:bg-zinc-600 text-white font-semibold text-xs transition">
+        Открыть стандартную базу
+      </button>
+    </div>
+  </div>
+
+  <div class="flex-1 flex flex-col lg:flex-row max-w-[1600px] w-full mx-auto">
+    
+    <!-- Боковая панель: Поиск, Фильтры, Список таблиц -->
+    <aside class="w-full lg:w-80 xl:w-88 bg-white border-b lg:border-b-0 lg:border-r border-zinc-200 p-4 lg:p-6 flex flex-col lg:sticky lg:top-0 lg:h-screen shrink-0">
+      
+      <!-- Логотип -->
+      <div class="flex items-center justify-between mb-5">
+        <div class="flex items-center gap-3">
+          <div id="brandBadge" class="w-10 h-10 rounded-xl bg-zinc-900 text-white flex items-center justify-center font-jp font-bold text-xl shadow-sm transition-colors">
+            文
+          </div>
+          <div>
+            <div class="font-mono-code font-bold text-xs tracking-wider text-zinc-900 uppercase">Kotoba Grid</div>
+            <div class="text-xs font-semibold text-zinc-400">Справочник JLPT N5</div>
+          </div>
+        </div>
+        <span id="totalTablesBadge" class="font-mono-code text-xs px-2.5 py-1 rounded-full bg-zinc-100 text-zinc-600 font-semibold"></span>
+      </div>
+
+      <!-- Поиск -->
+      <div class="relative mb-4">
+        <input
+          id="searchInput"
+          type="text"
+          placeholder="Поиск: возраст, дни, ます, частицы..."
+          class="w-full pl-9 pr-3 py-2.5 text-sm bg-zinc-50 border border-zinc-200 rounded-xl focus:outline-none focus:bg-white focus:border-zinc-900 transition"
+        />
+        <svg class="w-4 h-4 text-zinc-400 absolute left-3 top-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
+        </svg>
+      </div>
+
+      <!-- Фильтры по темам -->
+      <div id="categoryFilters" class="flex flex-wrap gap-1.5 mb-4"></div>
+
+      <!-- Список таблиц -->
+      <div class="text-[11px] font-mono-code uppercase tracking-wider text-zinc-400 mb-2 flex justify-between px-1">
+        <span>Темы и таблицы</span>
+        <span id="visibleCountLabel"></span>
+      </div>
+
+      <div id="tableList" class="flex lg:flex-col gap-1.5 overflow-x-auto lg:overflow-y-auto pb-2 lg:pb-0 flex-1 pr-0 lg:pr-1"></div>
+
+      <!-- Кнопка создания новой таблицы -->
+      <button
+        type="button"
+        id="btnNewTable"
+        class="mt-4 w-full py-2.5 px-4 rounded-xl border-2 border-dashed border-zinc-300 hover:border-zinc-900 hover:bg-zinc-50 text-zinc-700 hover:text-zinc-900 font-semibold text-sm flex items-center justify-center gap-2 transition"
+      >
+        <span class="text-lg leading-none">＋</span> Добавить таблицу
+      </button>
+    </aside>
+
+    <!-- Основная рабочая область -->
+    <main class="flex-1 p-4 sm:p-6 lg:p-10 min-w-0">
+      
+      <!-- Верхняя панель инструментов -->
+      <header class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+        <div>
+          <span class="font-mono-code text-xs uppercase tracking-widest text-zinc-400 font-semibold">Уровень JLPT N5 · Интерактивные таблицы</span>
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-zinc-900 mt-1">
+            Японская грамматика
+          </h1>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            id="btnToggleFurigana"
+            class="px-3.5 py-2 rounded-xl bg-white border border-zinc-200 hover:border-zinc-900 text-xs font-semibold text-zinc-800 flex items-center gap-2 shadow-sm transition"
+          >
+            <span id="furiganaDot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
+            <span id="furiganaText">Фуригана: Вкл</span>
+          </button>
+
+          <button
+            type="button"
+            id="btnOpenShare"
+            class="px-4 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-semibold flex items-center gap-2 shadow-sm transition"
+          >
+            <span>↗</span> Отправить ученикам
+          </button>
+
+          <button
+            type="button"
+            id="btnResetAll"
+            class="px-3 py-2 rounded-xl bg-white border border-zinc-200 hover:bg-zinc-100 text-xs font-semibold text-zinc-500 hover:text-zinc-900 transition"
+            title="Вернуть стандартные таблицы N5"
+          >
+            Сброс
+          </button>
+        </div>
+      </header>
+
+      <!-- Карточка выбранной таблицы (становится ярче при выборе) -->
+      <section id="workspaceCard" class="workspace-card bg-white rounded-2xl overflow-hidden">
+        
+        <!-- Шапка таблицы -->
+        <div class="workspace-header p-6 sm:p-8 border-b border-zinc-100 flex flex-col md:flex-row md:items-start justify-between gap-4">
+          <div class="max-w-2xl">
+            <span id="activeCategoryPill" class="inline-block px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider text-white mb-3">
+              Категория
+            </span>
+            <h2 id="activeTableTitle" class="text-2xl sm:text-3xl font-extrabold text-zinc-900 tracking-tight">
+              Загрузка...
+            </h2>
+            <p id="activeTableDesc" class="text-sm text-zinc-600 mt-2 leading-relaxed"></p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <button
+              type="button"
+              id="btnEditTable"
+              class="px-3.5 py-2 rounded-xl bg-white border border-zinc-200 hover:border-zinc-900 text-xs font-semibold text-zinc-800 transition"
+            >
+              ✎ Редактировать таблицу
+            </button>
+            <button
+              type="button"
+              id="btnAddRow"
+              class="px-4 py-2 rounded-xl bg-zinc-900 hover:opacity-90 text-white text-xs font-semibold transition"
+            >
+              ＋ Добавить строку
+            </button>
+            <button
+              type="button"
+              id="btnDeleteTable"
+              class="p-2 rounded-xl bg-white border border-zinc-200 hover:border-rose-300 hover:bg-rose-50 text-zinc-400 hover:text-rose-600 transition"
+              title="Удалить эту таблицу"
+            >
+              🗑
+            </button>
+          </div>
+        </div>
+
+        <!-- Подсказка -->
+        <div class="px-6 py-2.5 bg-zinc-50/80 border-b border-zinc-100 flex items-center justify-between text-xs text-zinc-500 flex-wrap gap-2">
+          <span>💡 Наведите курсор на любую колонку, чтобы выделить её цветом. Нажмите <b>🔊</b> для озвучки примера.</span>
+          <span id="rowCountBadge" class="font-mono-code font-semibold text-zinc-700"></span>
+        </div>
+
+        <!-- Таблица грамматики -->
+        <div class="overflow-x-auto">
+          <table id="grammarTable" class="w-full text-left border-collapse min-w-[820px]">
+            <thead>
+              <tr class="border-b border-zinc-200 bg-zinc-50 text-[11px] font-mono-code uppercase tracking-wider text-zinc-500">
+                <th data-col="1" class="py-3.5 px-5 font-bold cursor-pointer w-[19%] border-r border-zinc-100">Конструкция</th>
+                <th data-col="2" class="py-3.5 px-5 font-bold cursor-pointer w-[20%] border-r border-zinc-100">Образование</th>
+                <th data-col="3" class="py-3.5 px-5 font-bold cursor-pointer w-[20%] border-r border-zinc-100">Значение</th>
+                <th data-col="4" class="py-3.5 px-5 font-bold cursor-pointer w-[28%] border-r border-zinc-100">Пример (с фуриганой)</th>
+                <th data-col="5" class="py-3.5 px-5 font-bold cursor-pointer w-[8%] border-r border-zinc-100">Источник</th>
+                <th data-col="6" class="py-3.5 px-4 font-bold text-center w-[5%]">Действ.</th>
+              </tr>
+            </thead>
+            <tbody id="grammarTableBody" class="divide-y divide-zinc-100 text-sm"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Модальное окно: Редактирование таблицы или строки -->
+  <div id="editorModal" class="hidden fixed inset-0 z-50 bg-zinc-950/50 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full p-6 sm:p-7 border border-zinc-200 my-auto">
+      <div class="flex items-start justify-between gap-4 mb-5">
+        <div>
+          <span id="modalSubtitle" class="font-mono-code text-[11px] uppercase tracking-wider text-zinc-400 font-semibold">Редактор</span>
+          <h3 id="modalTitle" class="text-xl font-extrabold text-zinc-900 mt-0.5">Заголовок</h3>
+        </div>
+        <button type="button" data-close="editorModal" class="w-8 h-8 rounded-full bg-zinc-100 hover:bg-zinc-200 flex items-center justify-center text-zinc-600 font-bold">
+          ✕
+        </button>
+      </div>
+
+      <form id="editorForm" class="space-y-4">
+        <div id="editorFields" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+
+        <div class="flex items-center justify-end gap-2.5 pt-4 border-t border-zinc-100">
+          <button type="button" data-close="editorModal" class="px-4 py-2 rounded-xl text-sm font-semibold text-zinc-600 hover:bg-zinc-100 transition">
+            Отмена
+          </button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white text-sm font-semibold transition">
+            Сохранить
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Модальное окно: Поделиться с учениками -->
+  <div id="shareModal" class="hidden fixed inset-0 z-50 bg-zinc-950/50 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-xl w-full p-6 sm:p-7 border border-zinc-200 my-auto">
+      <div class="flex items-start justify-between gap-4 mb-5">
+        <div>
+          <span class="font-mono-code text-[11px] uppercase tracking-wider text-zinc-400 font-semibold">Публикация и обмен</span>
+          <h3 class="text-xl font-extrabold text-zinc-900 mt-0.5">Отправить таблицы ученикам</h3>
+        </div>
+        <button type="button" data-close="shareModal" class="w-8 h-8 rounded-full bg-zinc-100 hover:bg-zinc-200 flex items-center justify-center text-zinc-600 font-bold">
+          ✕
+        </button>
+      </div>
+
+      <div class="space-y-4">
+        <div class="p-4 rounded-xl bg-zinc-50 border border-zinc-200">
+          <h4 class="font-bold text-sm text-zinc-900 mb-1">📄 Способ 1. Скачать готовый файл с вашими правками</h4>
+          <p class="text-xs text-zinc-600 leading-relaxed mb-3">
+            Скачайте обновлённый HTML-файл — в него уже вшиты все созданные и отредактированные вами таблицы. Отправьте его ученикам в мессенджер или залейте на бесплатный хостинг (например, <b>Netlify Drop</b> или <b>GitHub Pages</b>), чтобы получить постоянную ссылку.
+          </p>
+          <button type="button" id="btnDownloadHtml" class="px-4 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-semibold transition">
+            ⬇ Скачать готовый HTML-файл
+          </button>
+        </div>
+
+        <div class="p-4 rounded-xl bg-zinc-50 border border-zinc-200">
+          <h4 class="font-bold text-sm text-zinc-900 mb-1">🔗 Способ 2. Скопировать ссылку с вашими таблицами</h4>
+          <p class="text-xs text-zinc-600 leading-relaxed mb-3">
+            Когда сайт открыт по веб-адресу в интернете, эта кнопка создаёт специальную ссылку, которая автоматически загрузит ваши таблицы на устройстве ученика.
+          </p>
+          <button type="button" id="btnCopyLink" class="px-4 py-2 rounded-xl bg-white border border-zinc-300 hover:border-zinc-900 text-zinc-900 text-xs font-semibold transition">
+            📋 Скопировать ссылку для учеников
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Всплывающее уведомление -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 bg-zinc-900 text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-lg opacity-0 pointer-events-none transition-all duration-200 translate-y-2"></div>
+
+  <!-- Хранилище для встроенного экспорта -->
+  <script id="embeddedData" type="application/json">null</script>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "kotoba_n5_tables_clean_v1";
+
+      const CATEGORIES = [
+        { id: "All", label: "Все" },
+        { id: "Basics", label: "Основы и счёт" },
+        { id: "Nouns", label: "Сущ. и местоимения" },
+        { id: "Particles", label: "Частицы" },
+        { id: "Verbs", label: "Глаголы" },
+        { id: "Adjectives", label: "Прилагательные" },
+        { id: "Patterns", label: "Конструкции" }
+      ];
+
+      const ACCENT_COLORS = [
+        "#f43f5e", // rose
+        "#f59e0b", // amber
+        "#10b981", // emerald
+        "#3b82f6", // blue
+        "#8b5cf6", // violet
+        "#ec4899"  // pink
+      ];
+
+      function fg(kanji, reading) {
+        return `<ruby>${kanji}<rt>${reading}</rt></ruby>`;
+      }
+
+      // Полная база JLPT N5 с фуриганой и проверенными источниками
+      const INITIAL_TABLES = [
+        {
+          id: "t-age",
+          category: "Basics",
+          color: "#f59e0b",
+          title: "Возраст (〜歳)",
+          description: "Счётчик возраста — 歳（さい）. Обратите внимание на исключения: 1, 8, 10 лет и особое чтение はたち для 20 лет.",
+          rows: [
+            {
+              grammar: `1${fg("歳","さい")}・8${fg("歳","さい")}・10${fg("歳","さい")}`,
+              formation: "いっさい / はっさい / じゅっさい",
+              meaning: "1 год / 8 лет / 10 лет (исключения со сдвоенным っ)",
+              jp: `${fg("弟","おとうと")}は 8${fg("歳","さい")}です。`,
+              ru: "Младшему брату 8 лет.",
+              sourceLabel: "JLPT Sensei",
+              sourceUrl: "https://jlptsensei.com/learn-japanese-vocabulary/%E6%AD%B3-sai-meaning-years-old/"
+            },
+            {
+              grammar: `2${fg("歳","さい")}〜7${fg("歳","さい")}・9${fg("歳","さい")}`,
+              formation: "にさい / さんさい / よんさい / ごさい / ろくさい / ななさい / きゅうさい",
+              meaning: "2–7 лет и 9 лет (стандартное чтение さい)",
+              jp: `${fg("妹","いもうと")}は 5${fg("歳","さい")}です。`,
+              ru: "Младшей сестре 5 лет.",
+              sourceLabel: "JLPT Sensei",
+              sourceUrl: "https://jlptsensei.com/learn-japanese-vocabulary/%E6%AD%B3-sai-meaning-years-old/"
+            },
+            {
+              grammar: `20${fg("歳","さい")}（はたち）`,
+              formation: "особое слово はたち (реже にじゅっさい)",
+              meaning: "20 лет (возраст совершеннолетия в Японии)",
+              jp: `${fg("私","わたし")}は ${fg("二十歳","はたち")}です。`,
+              ru: "Мне двадцать лет.",
+              sourceLabel: "Tae Kim",
+              sourceUrl: "https://guidetojapanese.org/learn/complete/basic_numbers"
+            },
+            {
+              grammar: `${fg("何歳","なんさい")}ですか`,
+              formation: `Человек + は + ${fg("何歳","なんさい")}ですか`,
+              meaning: "Сколько лет? (нейтрально-вежливый вопрос)",
+              jp: `${fg("田中","たなか")}さんの お${fg("子","こ")}さんは ${fg("何歳","なんさい")}ですか。`,
+              ru: "Сколько лет ребёнку Танака-сан?",
+              sourceLabel: "JLPT Sensei",
+              sourceUrl: "https://jlptsensei.com/learn-japanese-vocabulary/%E4%BD%95%E6%AD%B3-nansai-meaning-how-old/"
+            },
+            {
+              grammar: "おいくつですか",
+              formation: "Человек + は + おいくつですか",
+              meaning: "Сколько Вам лет? (уважительный вопрос к старшим)",
+              jp: `${fg("山田","やまだ")}さんは おいくつですか。`,
+              ru: "Сколько Вам лет, Ямада-сан?",
+              sourceLabel: "Tae Kim",
+              sourceUrl: "https://guidetojapanese.org/learn/complete/basic_numbers"
+            }
+          ]
+        },
+        {
+          id: "t-weekdays",
+          category: "Basics",
+          color: "#3b82f6",
+          title: "Дни недели (〜曜日)",
+          description: "Названия дней недели образуются из символа стихии/светила + 曜日（ようび）.",
+          rows: [
+            {
+              grammar: `${fg("月曜日","げつようび")}・${fg("火曜日","かようび")}`,
+              formation: `${fg("月","げつ")} (луна) / ${fg("火","か")} (огонь) + ${fg("曜日","ようび")}`,
+              meaning: "понедельник / вторник",
+              jp: `${fg("月曜日","げつようび")}に ${fg("日本語","にほんご")}を ${fg("勉強","べんきょう")}します。`,
+              ru: "В понедельник я изучаю японский язык.",
+              sourceLabel: "JLPT Sensei",
+              sourceUrl: "https://jlptsensei.com/learn-japanese-vocabulary/%E6%9B%9C%E6%97%A5-youbi-meaning-day-of-the-week/"
+            },
+            {
+              grammar: `${fg("水曜日","すいようび")}・${fg("木曜日","もくようび")}`,
+              formation: `${fg("水","すい")} (вода) / ${fg("木","もく")} (дерево) + ${fg("曜日","ようび")}`,
+              meaning: "среда / четверг",
+              jp: `${fg("水曜日","すいようび")}の ${fg("午後","ごご")}は ${fg("暇","ひま")}です。`,
+              ru: "В среду во второй половине дня я свободен.",
+              sourceLabel: "JLPT Sensei",
+              sourceUrl: "https://jlptsensei.com/learn-japanese-vocabulary/%E6%9B%9C%E6%97%A5-youbi-meaning-day-of-the-week/"
+            },
+            {
+              grammar: `${fg("金曜日","きんようび")}`,
+              formation: `${fg("金","きん")} (золото) + ${fg("曜日","ようび")}`,
+              meaning: "пятница",
+              jp: `${fg("金曜日","きんようび")}の ${fg("夜","よる")}、${fg("映画","えいが")}を ${fg("見","み")}ます。`,
+              ru: "В пятницу вечером я смотрю фильм.",
+              sourceLabel: "JLPT Sensei",
+              sourceUrl: "https://jlptsensei.com/learn-japanese-vocabulary/%E6%9B%9C%E6%97%A5-youbi-meaning-day-of-the-week/"
+            },
+            {
+              grammar: `${fg("土曜日","どようび")}・${fg("日曜日","にちようび")}`,
+              formation: `${fg("土","ど")} (земля) / ${fg("日","にち")} (солнце) + ${fg("曜日","ようび")}`,
+              meaning: "суббота / воскресенье",
+              jp: `${fg("土曜日","どようび")}と ${fg("日曜日","にちようび")}は ${fg("休","やす")}みです。`,
+              ru: "В субботу и воскресенье — выходные.",
+              sourceLabel: "JLPT Sensei",
+              sourceUrl: "https://jlptsensei.com/learn-japanese-vocabulary/%E6%9B%9C%E6%97%A5-youbi-meaning-day-of-the-week/"
+            },
+            {
+              grammar: `${fg("何曜日","なんようび")}ですか`,
+              formation: `${fg("何曜日","なんようび")} + ですか`,
+              meaning: "Какой день недели?",
+              jp: `${fg("今日","きょう")}は ${fg("何曜日","なんようび")}ですか。— ${fg("火曜日","かようび")}です。`,
+              ru: "Какой сегодня день недели? — Вторник.",
+              sourceLabel: "Tae Kim",
+              sourceUrl: "https://guidetojapanese.org/learn/complete/date_time"
+            }
+          ]
+        },
+        {
+          id: "t-months",
+          category: "Basics",
+          color: "#3b82f6",
+          title: "Месяцы (〜月)",
+          description: "Названия месяцев строятся как «номер месяца + 月（がつ）». Три исключения в чтении: 4月 (しがつ), 7月 (しちがつ), 9月 (くがつ).",
+          rows: [
+            {
+              grammar: `${fg("一月","いちがつ")}・${fg("二月","にがつ")}・${fg("三月","さんがつ")}`,
+              formation: "いちがつ / にがつ / さんがつ",
+              meaning: "январь / февраль / март",
+              jp: `${fg("三月","さんがつ")}に ${fg("桜","さくら")}が ${fg("咲","さ")}きます。`,
+              ru: "В марте цветёт сакура.",
+              sourceLabel: "Tae Kim",
+              sourceUrl: "https://guidetojapanese.org/learn/complete/date_time"
+            },
+            {
+              grammar: `${fg("四月","しがつ")}（исключение）`,
+              formation: "しがつ (не よんがつ)",
+              meaning: "апрель",
+              jp: `${fg("四月","しがつ")}から ${fg("新","あたら")}しい ${fg("学期","がっき")}が ${fg("始","はじ")}まります。`,
+              ru: "С апреля начинается новый учебный семестр.",
+              sourceLabel: "Tae Kim",
+              sourceUrl: "https://guidetojapanese.org/learn/complete/date_time"
+            },
+            {
+              grammar: `${fg("五月","ごがつ")}・${fg("六月","ろくがつ")}・${fg("七月","しちがつ")}`,
+              formation: "ごがつ / ろくがつ / しちがつ (исключение!)",
+              meaning: "май / июнь / июль",
+              jp: `${fg("七月","しちがつ")}は とても ${fg("暑","あつ")}いです。`,
+              ru: "В июле очень жарко.",
+              sourceLabel: "Tae Kim",
+              sourceUrl: "https://guidetojapanese.org/learn/complete/date_time"
+            },
+            {
+              grammar: `${fg("八月","はちがつ")}・${fg("九月","くがつ")}・${fg("十月","じゅうがつ")}`,
+              formation: "はちがつ / くがつ (исключение!) / じゅうがつ",
+              meaning: "август / сентябрь / октябрь",
+              jp: `${fg("九月","くがつ")}に ${fg("東京","とうきょう")}へ ${fg("行","い")}きます。`,
+              ru: "В сентябре я поеду в Токио.",
+              sourceLabel: "Tae Kim",
+              sourceUrl: "https://guidetojapanese.org/learn/complete/date_time"
+            },
+            {
+              grammar: `${fg("十一月","じゅういちがつ")}・${fg("十二月","じゅうにがつ")}`,
+              formation: "じゅういちがつ / じゅうにがつ",
+              meaning: "ноябрь / декабрь",
+              jp: `${fg("十二月","じゅうにがつ")}は ${fg("一年","いちねん")}で いちばん ${fg("忙","いそが")}しいです。`,
+              ru: "Декабрь — самый загруженный месяц в году.",
+              sourceLabel: "Tae Kim",
+              sourceUrl: "https://guidetojapanese.org/learn/complete/date_time"
+            },
+            {
+              grammar: `${fg("何月","なんがつ")}ですか`,
+              formation: `${fg("何月","なんがつ")} + ですか`,
+              meaning: "Какой месяц?",
+              jp: `${fg("誕生日","たんじょうび")}は ${fg("何月","なんがつ")}ですか。`,
+              ru: "В каком месяце Ваш день рождения?",
+              sourceLabel: "Tae Kim",
+              sourceUrl: "https://guidetojapanese.org/learn/complete/date_time"
+            }
+          ]
+        },
+        {
+          id: "t-dates",
+          category: "Basics",
+          color: "#3b82f6",
+          title: "Дни месяца / Числа (〜日)",
+          description: "Числа с 1-го по 10-е, а также 14-е, 20-е и 24-е имеют особые чтения. Остальные читаются по правилу «число + にち».",
+          rows: [
+            {
+              grammar: `${fg("一日","ついたち")}〜${fg("五日","いつか")}`,
+              formation: `1${fg("日","ついたち")}・2${fg("日","ふつか")}・3${fg("日","みっか")}・4${fg("日","よっか")}・5${fg("日","いつか")}`,
+              meaning: "1-е, 2-е, 3-е, 4-е, 5-е число",
+              jp: `${fg("一月","いちがつ")} ${fg("一日","ついたち")}は お${fg("正月","しょうがつ")}です。`,
+              ru: "Первое января — Новый год.",
+              sourceLabel: "Tae Kim",
+              sourceUrl: "https://guidetojapanese.org/learn/complete/date_time"
+            },
+            {
+              grammar: `${fg("六日","むいか")}〜${fg("十日","とおか")}`,
+              formation: `6${fg("日","むいか")}・7${fg("日","なのか")}・8${fg("日","ようか")}・9${fg("日","ここのか")}・10${fg("日","とおか")}`,
+              meaning: "6-е, 7-е, 8-е, 9-е, 10-е число",
+              jp: `${fg("テスト","てすと")}は ${fg("来週","らいしゅう")}の ${fg("八日","ようか")}です。`,
+              ru: "Тест состоится восьмого числа на следующей неделе.",
+              sourceLabel: "Tae Kim",
+              sourceUrl: "https://guidetojapanese.org/learn/complete/date_time"
+            },
+            {
+              grammar: `${fg("十四日","じゅうよっか")}・${fg("二十日","はつか")}・${fg("二十四日","にじゅうよっか")}`,
+              formation: "じゅうよっか / はつか / にじゅうよっか",
+              meaning: "14-е, 20-е (особое!) и 24-е число",
+              jp: `${fg("姉","あね")}の ${fg("誕生日","たんじょうび")}は ${fg("五月","ごがつ")} ${fg("二十日","はつか")}です。`,
+              ru: "День рождения старшей сестры — двадцатого мая.",
+              sourceLabel: "Tae Kim",
+              sourceUrl: "https://guidetojapanese.org/learn/complete/date_time"
+            },
+            {
+              grammar: `Обычные числа (11${fg("日","にち")}〜31${fg("日","にち")})`,
+              formation: "число + にち (напр. じゅういちにち, じゅうごにち)",
+              meaning: "остальные числа месяца",
+              jp: `${fg("今日","きょう")}は ${fg("十月","じゅうがつ")} ${fg("十五日","じゅうごにち")}です。`,
+              ru: "Сегодня пятнадцатое октября.",
+              sourceLabel: "Tae Kim",
+              sourceUrl: "https://guidetojapanese.org/learn/complete/date_time"
+            },
+            {
+              grammar: `${fg("何日","なんにち")}ですか`,
+              formation: `${fg("何月","なんがつ")} ${fg("何日","なんにち")}ですか`,
+              meaning: "Какое число?",
+              jp: `${fg("今日","きょう")}は ${fg("何月","なんがつ")} ${fg("何日","なんにち")}ですか。`,
+              ru: "Какое сегодня число?",
+              sourceLabel: "Tae Kim",
+              sourceUrl: "https://guidetojapanese.org/learn/complete/date_time"
+            }
+          ]
+        },
+        {
+          id: "t-time",
+          category: "Basics",
+          color: "#f59e0b",
+          title: "Время: часы и минуты (〜時・〜分)",
+          description: "Часы: 4時 (よじ), 7時 (しちじ), 9時 (くじ) — исключения. Минуты чередуются между ふん и ぷん.",
+          rows: [
+            {
+              grammar: `Часы: 4${fg("時","じ")}・7${fg("時","じ")}・9${fg("時","じ")}`,
+              formation: "よじ / しちじ / くじ (особые чтения)",
+              meaning: "4 часа / 7 часов / 9 часов",
+              jp: `${fg("毎朝","まいあさ")} 7${fg("時","じ")}に ${fg("起","お")}きます。`,
+              ru: "Каждое утро я встаю в 7 часов.",
+              sourceLabel: "Tae Kim",
+              sourceUrl: "https://guidetojapanese.org/learn/complete/date_time"
+            },
+            {
+              grammar: "Минуты на 〜ぷん (1, 3, 4, 6, 8, 10)",
+              formation: "1いっぷん・3さんぷん・4よんぷん・6ろっぷん・8はっぷん・10じゅっぷん",
+              meaning: "1, 3, 4, 6, 8, 10 минут",
+              jp: `${fg("電車","でんしゃ")}は 8${fg("時","じ")} 10${fg("分","ぷん")}に ${fg("出","で")}ます。`,
+              ru: "Поезд отправляется в 8 часов 10 минут.",
+              sourceLabel: "Tae Kim",
+              sourceUrl: "https://guidetojapanese.org/learn/complete/date_time"
+            },
+            {
+              grammar: "Минуты на 〜ふん (2, 5, 7, 9)",
+              formation: "2にふん・5ごふん・7ななふん・9きゅうふん",
+              meaning: "2, 5, 7, 9 минут",
+              jp: `${fg("今","いま")} 9${fg("時","じ")} 5${fg("分","ふん")}です。`,
+              ru: "Сейчас 9 часов 5 минут.",
+              sourceLabel: "Tae Kim",
+              sourceUrl: "https://guidetojapanese.org/learn/complete/date_time"
+            },
+            {
+              grammar: `〜${fg("半","はん")}・${fg("午前","ごぜん")}・${fg("午後","ごご")}`,
+              formation: `${fg("午前","ごぜん")} (утро) / ${fg("午後","ごご")} (день/вечер) + час + ${fg("半","はん")}`,
+              meaning: "половина (30 мин.) / до полудня / после полудня",
+              jp: `${fg("午後","ごご")} 3${fg("時","じ")}${fg("半","はん")}に ${fg("駅","えき")}で ${fg("会","あ")}いましょう。`,
+              ru: "Давайте встретимся на станции в 3:30 дня.",
+              sourceLabel: "JLPT Sensei",
+              sourceUrl: "https://jlptsensei.com/learn-japanese-vocabulary/%E5%8D%8A-han-meaning-half/"
+            }
+          ]
+        },
+        {
+          id: "t-nouns",
+          category: "Nouns",
+          color: "#10b981",
+          title: "Существительные и связка です",
+          description: "Связка です ставится в конце предложения и оформляет вежливое утверждение, отрицание и прошедшее время.",
+          rows: [
+            {
+              grammar: "Сущ. + です",
+              formation: "Существительное + です",
+              meaning: "является / есть (настоящее / будущее)",
+              jp: `${fg("私","わたし")}は ${fg("大学生","だいがくせい")}です。`,
+              ru: "Я студент университета.",
+              sourceLabel: "JLPT Sensei",
+              sourceUrl: "https://jlptsensei.com/learn-japanese-grammar/%E3%81%A7%E3%81%99-desu-meaning/"
+            },
+            {
+              grammar: "Сущ. + ではありません",
+              formation: "Сущ. + ではありません (разг. じゃありません)",
+              meaning: "не является (вежливое отрицание)",
+              jp: `あの ${fg("人","ひと")}は ${fg("医者","いしゃ")}ではありません。`,
+              ru: "Тот человек — не врач.",
+              sourceLabel: "JLPT Sensei",
+              sourceUrl: "https://jlptsensei.com/learn-japanese-grammar/%E3%81%A7%E3%81%AF%E3%81%82%E3%82%8A%E3%81%BE%E3%81%9B%E3%82%93-dewa-arimasen-meaning/"
+            },
+            {
+              grammar: "Сущ. + でした",
+              formation: "Существительное + でした",
+              meaning: "был / было (прошедшее утверждение)",
+              jp: `${fg("昨日","きのう")}は ${fg("雨","あめ")}でした。`,
+              ru: "Вчера был дождь.",
+              sourceLabel: "JLPT Sensei",
+              sourceUrl: "https://jlptsensei.com/learn-japanese-grammar/%E3%81%A7%E3%81%97%E3%81%9F-deshita-meaning/"
+            },
+            {
+              grammar: "Сущ.1 + の + Сущ.2",
+              formation: "Обладатель / уточнение + の + предмет",
+              meaning: "принадлежность, свойство («чей / из чего»)",
+              jp: `これは ${fg("日本語","にほんご")}の ${fg("辞書","じしょ")}です。`,
+              ru: "Это словарь японского языка.",
+              sourceLabel: "JLPT Sensei",
+              sourceUrl: "https://jlptsensei.com/learn-japanese-grammar/%E3%81%AE-no-particle-meaning/"
+            }
+          ]
+        },
+        {
+          id: "t-pronouns",
+          category: "Nouns",
+          color: "#8b5cf6",
+          title: "Указательные слова (こ・そ・あ・ど)",
+          description: "こ — рядом с говорящим, そ — рядом с собеседником, あ — далеко от обоих, ど — вопросительное слово.",
+          rows: [
+            {
+              grammar: "これ・それ・あれ・どれ",
+              formation: "употребляются самостоятельно (как существительное)",
+              meaning: "это / то / вон то / который",
+              jp: `それは ${fg("私","わたし")}の かさです。`,
+              ru: "То — мой зонт.",
+              sourceLabel: "Tae Kim",
+              sourceUrl: "https://guidetojapanese.org/learn/grammar/pointing"
+            },
+            {
+              grammar: "この・その・あの・どの",
+              formation: "обязательно + Существительное",
+              meaning: "этот / тот / вон тот / какой (из группы)",
+              jp: `この ${fg("時計","とけい")}は ${fg("父","ちち")}のです。`,
+              ru: "Эти часы — папины.",
+              sourceLabel: "Tae Kim",
+              sourceUrl: "https://guidetojapanese.org/learn/grammar/pointing"
+            },
+            {
+              grammar: "ここ・そこ・あそこ・どこ",
+              formation: "указание на место",
+              meaning: "здесь / там / вон там / где",
+              jp: `${fg("図書館","としょかん")}は あそこです。`,
+              ru: "Библиотека — вон там.",
+              sourceLabel: "Tae Kim",
+              sourceUrl: "https://guidetojapanese.org/learn/grammar/pointing"
+            },
+            {
+              grammar: "こちら・そちら・あちら・どちら",
+              formation: "вежливое направление, место или выбор из двух",
+              meaning: "сюда / туда / вон туда / куда (кто/который)",
+              jp: `エレベーターは こちらです。`,
+              ru: "Лифт находится в этой стороне.",
+              sourceLabel: "JLPT Sensei",
+              sourceUrl: "https://jlptsensei.com/learn-japanese-grammar/%E3%81%A9%E3%81%A1%E3%82%89-dochira-meaning/"
+            }
+          ]
+        },
+        {
+          id: "t-questions",
+          category: "Nouns",
+          color: "#8b5cf6",
+          title: "Вопросительные слова",
+          description: "В японском языке вопросительное слово ставится на то же место, где в ответе будет стоять нужное слово.",
+          rows: [
+            {
+              grammar: "だれ / どなた",
+              formation: "だれ (обычно) / どなた (вежливо) + は/が",
+              meaning: "кто",
+              jp: `あの ${fg("方","かた")}は どなたですか。— ${fg("佐藤","さとう")}${fg("先生","せんせい")}です。`,
+              ru: "Кто тот человек? — Это учитель Сато.",
+              sourceLabel: "JLPT Sensei",
+              sourceUrl: "https://jlptsensei.com/learn-japanese-vocabulary/%E8%AA%B0-dare-meaning-who/"
+            },
+            {
+              grammar: `${fg("何","なに")} / ${fg("何","なん")}`,
+              formation: "なん перед で・と・の и счётными словами; なに в остальных случаях",
+              meaning: "что / какой",
+              jp: `${fg("朝","あさ")}ごはんに ${fg("何","なに")}を ${fg("食","た")}べましたか。`,
+              ru: "Что Вы ели на завтрак?",
+              sourceLabel: "Tae Kim",
+              sourceUrl: "https://guidetojapanese.org/learn/complete/questionwords"
+            },
+            {
+              grammar: "どこ・いつ",
+              formation: "どこ (место) / いつ (время, без частицы に)",
+              meaning: "где / когда",
+              jp: `いつ ${fg("国","くに")}へ ${fg("帰","かえ")}りますか。`,
+              ru: "Когда Вы возвращаетесь на родину?",
+              sourceLabel: "Tae Kim",
+              sourceUrl: "https://guidetojapanese.org/learn/complete/questionwords"
+            },
+            {
+              grammar: "どう・どんな",
+              formation: "どう (как, каков) / どんな + Сущ. (какой по качеству)",
+              meaning: "как / какой",
+              jp: `${fg("東京","とうきょう")}は どんな ${fg("町","まち")}ですか。`,
+              ru: "Какой город Токио?",
+              sourceLabel: "JLPT Sensei",
+              sourceUrl: "https://jlptsensei.com/learn-japanese-grammar/%E3%81%A9%E3%82%93%E3%81%AA-donna-meaning/"
+            }
+          ]
+        },
+        {
+          id: "t-particles-core",
+          category: "Particles",
+          color: "#3b82f6",
+          title: "Основные падежные частицы",
+          description: "Частицы ставятся после слова и показывают его роль в предложении.",
+          rows: [
+            {
+              grammar: "は (читается «ва»)",
+              formation: "Тема предложения + は",
+              meaning: "обозначает тему («что касается…»)",
+              jp: `${fg("私","わたし")}は ${fg("会社員","かいしゃいん")}です。`,
+              ru: "Я сотрудник компании.",
+              sourceLabel: "JLPT Sensei",
+              sourceUrl: "https://jlptsensei.com/learn-japanese-grammar/%E3%81%AF-wa-particle-meaning/"
+            },
+            {
+              grammar: "が",
+              formation: "Подлежащее (новая информация / акцент) + が",
+              meaning: "именительный падеж (кто/что совершает действие)",
+              jp: `あそこに ${fg("犬","いぬ")}が います。`,
+              ru: "Вон там есть собака.",
+              sourceLabel: "JLPT Sensei",
+              sourceUrl: "https://jlptsensei.com/learn-japanese-grammar/%E3%81%8C-ga-particle-meaning/"
+            },
+            {
+              grammar: "を (читается «о»)",
+              formation: "Прямой объект + を + глагол",
+              meaning: "винительный падеж (кого? что?)",
+              jp: `${fg("毎日","まいにち")} ${fg("水","みず")}を ${fg("飲","の")}みます。`,
+              ru: "Каждый день я пью воду.",
+              sourceLabel: "JLPT Sensei",
+              sourceUrl: "https://jlptsensei.com/learn-japanese-grammar/%E3%82%92-wo-o-particle-meaning/"
+            },
+            {
+              grammar: "に",
+              formation: "Точное время / цель движения / место нахождения + に",
+              meaning: "в / на (время, точка назначения, место нахождения)",
+              jp: `11${fg("時","じ")}に ${fg("寝","ね")}ます。`,
+              ru: "Я ложусь спать в 11 часов.",
+              sourceLabel: "JLPT Sensei",
+              sourceUrl: "https://jlptsensei.com/learn-japanese-grammar/%E3%81%AB-ni-particle-meaning/"
+            },
+            {
+              grammar: "で",
+              formation: "Место действия / транспорт / инструмент + で",
+              meaning: "в / на (где происходит действие) / с помощью чего",
+              jp: `バスで ${fg("学校","がっこう")}へ ${fg("行","い")}きます。`,
+              ru: "Я езжу в школу на автобусе.",
+              sourceLabel: "JLPT Sensei",
+              sourceUrl: "https://jlptsensei.com/learn-japanese-grammar/%E3%81%A7-de-particle-meaning/"
+            }
+          ]
+        },
+        {
+          id: "t-particles-more",
+          category: "Particles",
+          color: "#3b82f6",
+          title: "Связывающие и финальные частицы",
+          description: "Частицы для перечисления, границ времени/пространства, совместного действия и интонации в конце фразы.",
+          rows: [
+            {
+              grammar: "と",
+              formation: "Сущ.1 + と + Сущ.2 / Человек + と + глагол",
+              meaning: "«и» (полный список) / «вместе с»",
+              jp: `${fg("友達","ともだち")}と カフェで ${fg("話","はな")}しました。`,
+              ru: "Я поговорил с другом в кафе.",
+              sourceLabel: "JLPT Sensei",
+              sourceUrl: "https://jlptsensei.com/learn-japanese-grammar/%E3%81%A8-to-particle-meaning/"
+            },
+            {
+              grammar: "から・まで",
+              formation: "Начало + から / Конец + まで",
+              meaning: "от / с … до (во времени и пространстве)",
+              jp: `${fg("仕事","しごと")}は 9${fg("時","じ")}から 6${fg("時","じ")}までです。`,
+              ru: "Работа с 9 до 6 часов.",
+              sourceLabel: "JLPT Sensei",
+              sourceUrl: "https://jlptsensei.com/learn-japanese-grammar/%E3%81%8B%E3%82%89-kara-meaning/"
+            },
+            {
+              grammar: "も",
+              formation: "Слово + も (заменяет は, が, を)",
+              meaning: "тоже / также",
+              jp: `ミラーさんも ${fg("学生","がくせい")}です。`,
+              ru: "Миллер-сан тоже студент.",
+              sourceLabel: "JLPT Sensei",
+              sourceUrl: "https://jlptsensei.com/learn-japanese-grammar/%E3%82%82-mo-particle-meaning/"
+            },
+            {
+              grammar: "ね・よ",
+              formation: "Предложение + ね / よ",
+              meaning: "ね — «правда?» (согласие); よ — «знаешь ли!» (новая инф.)",
+              jp: `${fg("今日","きょう")}は いい ${fg("天気","てんき")}ですね。`,
+              ru: "Сегодня хорошая погода, не правда ли?",
+              sourceLabel: "JLPT Sensei",
+              sourceUrl: "https://jlptsensei.com/learn-japanese-grammar/%E3%82%88-yo-particle-meaning/"
+            }
+          ]
+        },
+        {
+          id: "t-verbs-masu",
+          category: "Verbs",
+          color: "#f43f5e",
+          title: "Вежливые формы глагола (〜ます)",
+          description: "Базовое вежливое спряжение глаголов для повседневного общения.",
+          rows: [
+            {
+              grammar: "〜ます",
+              formation: "2-я основа глагола + ます",
+              meaning: "настоящее / будущее время (утверждение)",
+              jp: `${fg("毎晩","まいばん")} ${fg("本","ほん")}を ${fg("読","よ")}みます。`,
+              ru: "Каждый вечер я читаю книгу.",
+              sourceLabel: "Tae Kim",
+              sourceUrl: "https://guidetojapanese.org/learn/grammar/polite"
+            },
+            {
+              grammar: "〜ません",
+              formation: "2-я основа глагола + ません",
+              meaning: "настоящее / будущее время (отрицание)",
+              jp: `${fg("私","わたし")}は お${fg("酒","さけ")}を ${fg("飲","の")}みません。`,
+              ru: "Я не пью алкоголь.",
+              sourceLabel: "Tae Kim",
+              sourceUrl: "https://guidetojapanese.org/learn/grammar/polite"
+            },
+            {
+              grammar: "〜ました",
+              formation: "2-я основа глагола + ました",
+              meaning: "прошедшее время (утверждение)",
+              jp: `${fg("昨日","きのう")} ${fg("新","あたら")}しい ${fg("靴","くつ")}を ${fg("買","か")}いました。`,
+              ru: "Вчера я купил новые туфли.",
+              sourceLabel: "Tae Kim",
+              sourceUrl: "https://guidetojapanese.org/learn/grammar/polite"
+            },
+            {
+              grammar: "〜ませんでした",
+              formation: "2-я основа глагола + ませんでした",
+              meaning: "прошедшее время (отрицание)",
+              jp: `${fg("今朝","けさ")}は ${fg("新聞","しんぶん")}を ${fg("読","よ")}みませんでした。`,
+              ru: "Сегодня утром я не читал газету.",
+              sourceLabel: "Tae Kim",
+              sourceUrl: "https://guidetojapanese.org/learn/grammar/polite"
+            }
+          ]
+        },
+        {
+          id: "t-verbs-te",
+          category: "Verbs",
+          color: "#f43f5e",
+          title: "Форма на 〜て и конструкции с ней",
+          description: "Срединная форма глагола (て-форма) используется для просьб, длительного действия, разрешений и запретов.",
+          rows: [
+            {
+              grammar: "〜てください",
+              formation: "Глагол в て-форме + ください",
+              meaning: "Пожалуйста, сделайте… (просьба)",
+              jp: `ここに ${fg("名前","なまえ")}を ${fg("書","か")}いてください。`,
+              ru: "Пожалуйста, напишите здесь имя.",
+              sourceLabel: "JLPT Sensei",
+              sourceUrl: "https://jlptsensei.com/learn-japanese-grammar/%E3%81%A6%E3%81%8F%E3%81%A0%E3%81%95%E3%81%84-te-kudasai-meaning/"
+            },
+            {
+              grammar: "〜ています",
+              formation: "Глагол в て-форме + います",
+              meaning: "действие происходит сейчас / результат состояния",
+              jp: `${fg("今","いま")}、${fg("雨","あめ")}が ${fg("降","ふ")}っています。`,
+              ru: "Сейчас идёт дождь.",
+              sourceLabel: "JLPT Sensei",
+              sourceUrl: "https://jlptsensei.com/learn-japanese-grammar/%E3%81%A6%E3%81%84%E3%82%8B-te-iru-meaning/"
+            },
+            {
+              grammar: "〜てもいいです",
+              formation: "Глагол в て-форме + もいいです",
+              meaning: "можно сделать… (разрешение)",
+              jp: `ここで ${fg("写真","しゃしん")}を ${fg("撮","と")}ってもいいです。`,
+              ru: "Здесь можно фотографировать.",
+              sourceLabel: "JLPT Sensei",
+              sourceUrl: "https://jlptsensei.com/learn-japanese-grammar/%E3%81%A6%E3%82%82%E3%81%84%E3%81%84-te-mo-ii-meaning/"
+            },
+            {
+              grammar: "〜てはいけません",
+              formation: "Глагол в て-форме + はいけません",
+              meaning: "нельзя делать… (запрет)",
+              jp: `ここで タバコを ${fg("吸","す")}ってはいけません。`,
+              ru: "Здесь нельзя курить.",
+              sourceLabel: "JLPT Sensei",
+              sourceUrl: "https://jlptsensei.com/learn-japanese-grammar/%E3%81%A6%E3%81%AF%E3%81%84%E3%81%91%E3%81%AA%E3%81%84-te-wa-ikenai-meaning/"
+            }
+          ]
+        },
+        {
+          id: "t-i-adj",
+          category: "Adjectives",
+          color: "#f59e0b",
+          title: "い-прилагательные",
+          description: "Заканчиваются на い и сами изменяются по временам и отрицанию. Исключение: いい → よくない.",
+          rows: [
+            {
+              grammar: "〜いです",
+              formation: "Прилагательное на い + です",
+              meaning: "настоящее время (утверждение)",
+              jp: `この ${fg("料理","りょうり")}は おいしいです。`,
+              ru: "Это блюдо вкусное.",
+              sourceLabel: "Tae Kim",
+              sourceUrl: "https://guidetojapanese.org/learn/grammar/adjectives"
+            },
+            {
+              grammar: "〜くないです",
+              formation: "убираем い → + くないです",
+              meaning: "настоящее время (отрицание)",
+              jp: `${fg("今日","きょう")}は あまり ${fg("寒","さむ")}くないです。`,
+              ru: "Сегодня не очень холодно.",
+              sourceLabel: "Tae Kim",
+              sourceUrl: "https://guidetojapanese.org/learn/grammar/adjectives"
+            },
+            {
+              grammar: "〜かったです",
+              formation: "убираем い → + かったです",
+              meaning: "прошедшее время (утверждение)",
+              jp: `${fg("昨日","きのう")}の ${fg("試験","しけん")}は ${fg("難","むずか")}しかったです。`,
+              ru: "Вчерашний экзамен был сложным.",
+              sourceLabel: "Tae Kim",
+              sourceUrl: "https://guidetojapanese.org/learn/grammar/adjectives"
+            },
+            {
+              grammar: "〜くなかったです",
+              formation: "убираем い → + くなかったです",
+              meaning: "прошедшее время (отрицание)",
+              jp: `その ${fg("映画","えいが")}は ${fg("面白","おもしろ")}くなかったです。`,
+              ru: "Тот фильм был неинтересным.",
+              sourceLabel: "Tae Kim",
+              sourceUrl: "https://guidetojapanese.org/learn/grammar/adjectives"
+            }
+          ]
+        },
+        {
+          id: "t-na-adj",
+          category: "Adjectives",
+          color: "#f59e0b",
+          title: "な-прилагательные",
+          description: "Перед существительным требуют частицу な, а в конце предложения спрягаются как существительные (через です / でした).",
+          rows: [
+            {
+              grammar: "〜な + Сущ.",
+              formation: "Основа な-прил. + な + Существительное",
+              meaning: "определение перед существительным",
+              jp: `${fg("奈良","なら")}は ${fg("静","しず")}かな ${fg("町","まち")}です。`,
+              ru: "Нара — тихий город.",
+              sourceLabel: "Tae Kim",
+              sourceUrl: "https://guidetojapanese.org/learn/grammar/adjectives"
+            },
+            {
+              grammar: "〜です",
+              formation: "Основа な-прил. + です",
+              meaning: "настоящее время (утверждение)",
+              jp: `この ${fg("公園","こうえん")}は きれいです。`,
+              ru: "Этот парк красивый.",
+              sourceLabel: "Tae Kim",
+              sourceUrl: "https://guidetojapanese.org/learn/grammar/adjectives"
+            },
+            {
+              grammar: "〜ではありません",
+              formation: "Основа な-прил. + ではありません",
+              meaning: "настоящее время (отрицание)",
+              jp: `ここは あまり ${fg("便利","べんり")}ではありません。`,
+              ru: "Здесь не очень удобно.",
+              sourceLabel: "Tae Kim",
+              sourceUrl: "https://guidetojapanese.org/learn/grammar/adjectives"
+            },
+            {
+              grammar: "〜でした",
+              formation: "Основа な-прил. + でした",
+              meaning: "прошедшее время (утверждение)",
+              jp: `${fg("先週","せんしゅう")}は とても ${fg("暇","ひま")}でした。`,
+              ru: "На прошлой неделе я был совсем свободен.",
+              sourceLabel: "Tae Kim",
+              sourceUrl: "https://guidetojapanese.org/learn/grammar/adjectives"
+            }
+          ]
+        },
+        {
+          id: "t-existence",
+          category: "Patterns",
+          color: "#10b981",
+          title: "Наличие: あります / います",
+          description: "あります используется для неодушевлённых предметов, а います — для людей и животных.",
+          rows: [
+            {
+              grammar: "〜があります",
+              formation: "Место + に + Предмет + が + あります",
+              meaning: "есть / имеется (о предметах)",
+              jp: `${fg("机","つくえ")}の ${fg("上","うえ")}に ${fg("本","ほん")}が あります。`,
+              ru: "На столе есть книга.",
+              sourceLabel: "JLPT Sensei",
+              sourceUrl: "https://jlptsensei.com/learn-japanese-grammar/%E3%81%8C%E3%81%82%E3%82%8A%E3%81%BE%E3%81%99-ga-arimasu-meaning/"
+            },
+            {
+              grammar: "〜がいます",
+              formation: "Место + に + Человек / Животное + が + います",
+              meaning: "есть / находится (о живых существах)",
+              jp: `${fg("教室","きょうしつ")}に ${fg("先生","せんせい")}が います。`,
+              ru: "В классе находится учитель.",
+              sourceLabel: "JLPT Sensei",
+              sourceUrl: "https://jlptsensei.com/learn-japanese-grammar/%E3%81%8C%E3%81%84%E3%81%BE%E3%81%99-ga-imasu-meaning/"
+            },
+            {
+              grammar: "〜は〜にあります",
+              formation: "Предмет + は + Место + に + あります",
+              meaning: "находится там-то (когда объект уже известен)",
+              jp: `コンビニは ${fg("駅","えき")}の ${fg("隣","となり")}に あります。`,
+              ru: "Круглосуточный магазин находится рядом со станцией.",
+              sourceLabel: "Tae Kim",
+              sourceUrl: "https://guidetojapanese.org/learn/grammar/verbs"
+            }
+          ]
+        },
+        {
+          id: "t-wants",
+          category: "Patterns",
+          color: "#ec4899",
+          title: "Желания и приглашения",
+          description: "Конструкции для выражения желаний и вежливых предложений сделать что-то вместе.",
+          rows: [
+            {
+              grammar: "〜たいです",
+              formation: "2-я основа глагола + たいです",
+              meaning: "хочу сделать…",
+              jp: `${fg("日本","にほん")}へ ${fg("行","い")}きたいです。`,
+              ru: "Я хочу поехать в Японию.",
+              sourceLabel: "JLPT Sensei",
+              sourceUrl: "https://jlptsensei.com/learn-japanese-grammar/%E3%81%9F%E3%81%84-tai-meaning/"
+            },
+            {
+              grammar: "〜がほしいです",
+              formation: "Предмет + が + ほしいです",
+              meaning: "хочу (какой-то предмет)",
+              jp: `${fg("新","あたら")}しい パソコンが ほしいです。`,
+              ru: "Я хочу новый компьютер.",
+              sourceLabel: "JLPT Sensei",
+              sourceUrl: "https://jlptsensei.com/learn-japanese-grammar/%E3%81%BB%E3%81%97%E3%81%84-hoshii-meaning/"
+            },
+            {
+              grammar: "〜ませんか",
+              formation: "2-я основа глагола + ませんか",
+              meaning: "Не хотите ли…? (приглашение)",
+              jp: `いっしょに お${fg("茶","ちゃ")}を ${fg("飲","の")}みませんか。`,
+              ru: "Не хотите выпить чаю вместе?",
+              sourceLabel: "JLPT Sensei",
+              sourceUrl: "https://jlptsensei.com/learn-japanese-grammar/%E3%81%BE%E3%81%9B%E3%82%93%E3%81%8B-masen-ka-meaning/"
+            },
+            {
+              grammar: "〜ましょう",
+              formation: "2-я основа глагола + ましょう",
+              meaning: "Давайте сделаем…!",
+              jp: `ちょっと ${fg("休","やす")}みましょう。`,
+              ru: "Давайте немного отдохнём.",
+              sourceLabel: "JLPT Sensei",
+              sourceUrl: "https://jlptsensei.com/learn-japanese-grammar/%E3%81%BE%E3%81%97%E3%82%87%E3%81%86-mashou-meaning/"
+            }
+          ]
+        }
+      ];
+
+      // Состояние приложения
+      let tables = [];
+      let activeTableId = "";
+      let selectedCategory = "All";
+      let searchQuery = "";
+      let modalMode = null; // { type: 'newTable' | 'editTable' | 'newRow' | 'editRow', rowIndex?: number }
+      let isSharedMode = false;
+
+      const $ = (id) => document.getElementById(id);
+
+      function cloneData(data) {
+        return JSON.parse(JSON.stringify(data));
+      }
+
+      function escapeHtml(text = "") {
+        const div = document.createElement("div");
+        div.textContent = text;
+        return div.innerHTML;
+      }
+
+      function stripTags(html = "") {
+        const div = document.createElement("div");
+        div.innerHTML = html;
+        return div.textContent || "";
+      }
+
+      function getCleanJapaneseForSpeech(html = "") {
+        const div = document.createElement("div");
+        div.innerHTML = html;
+        div.querySelectorAll("rt, rp").forEach((el) => el.remove());
+        return (div.textContent || "").trim();
+      }
+
+      function hexToRgba(hex, alpha) {
+        const clean = (hex || "#f43f5e").replace("#", "");
+        const num = parseInt(clean, 16);
+        if (isNaN(num)) return `rgba(244, 63, 94, ${alpha})`;
+        const r = (num >> 16) & 255;
+        const g = (num >> 8) & 255;
+        const b = num & 255;
+        return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+      }
+
+      function setAccentColor(hex) {
+        const color = hex || "#f43f5e";
+        document.documentElement.style.setProperty("--accent", color);
+        document.documentElement.style.setProperty("--accent-soft", hexToRgba(color, 0.11));
+        document.documentElement.style.setProperty("--accent-medium", hexToRgba(color, 0.22));
+        document.documentElement.style.setProperty("--accent-glow", hexToRgba(color, 0.28));
+      }
+
+      function showToast(msg) {
+        const toast = $("toast");
+        toast.textContent = msg;
+        toast.classList.remove("opacity-0", "translate-y-2");
+        toast.classList.add("opacity-100", "translate-y-0");
+        clearTimeout(toast._timer);
+        toast._timer = setTimeout(() => {
+          toast.classList.add("opacity-0", "translate-y-2");
+          toast.classList.remove("opacity-100", "translate-y-0");
+        }, 3000);
+      }
+
+      // Кодирование и декодирование URL для отправки ученикам
+      function encodeTablesToUrl(data) {
+        const json = JSON.stringify(data);
+        const bytes = new TextEncoder().encode(json);
+        let binary = "";
+        bytes.forEach((b) => (binary += String.fromCharCode(b)));
+        return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+      }
+
+      function decodeTablesFromUrl(hashStr) {
+        try {
+          let b64 = hashStr.replace(/-/g, "+").replace(/_/g, "/");
+          while (b64.length % 4) b64 += "=";
+          const binary = atob(b64);
+          const bytes = new Uint8Array(binary.length);
+          for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+          const json = new TextDecoder().decode(bytes);
+          const parsed = JSON.parse(json);
+          return Array.isArray(parsed) && parsed.length > 0 ? parsed : null;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function loadTables() {
+        // 1. Проверяем ссылку от преподавателя (#data=...)
+        const hash = window.location.hash || "";
+        if (hash.startsWith("#data=")) {
+          const fromHash = decodeTablesFromUrl(hash.slice(6));
+          if (fromHash) {
+            isSharedMode = true;
+            return fromHash;
+          }
+        }
+        // 2. Проверяем встроенные данные в скачанном HTML-файле
+        try {
+          const embeddedEl = $("embeddedData");
+          if (embeddedEl && embeddedEl.textContent.trim() !== "null") {
+            const parsed = JSON.parse(embeddedEl.textContent);
+            if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+          }
+        } catch (e) {}
+        // 3. Проверяем localStorage
+        try {
+          const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+          if (Array.isArray(saved) && saved.length > 0) return saved;
+        } catch (e) {}
+
+        return cloneData(INITIAL_TABLES);
+      }
+
+      function saveTables() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(tables));
+        } catch (e) {}
+      }
+
+      function getActiveTable() {
+        return tables.find((t) => t.id === activeTableId) || tables[0];
+      }
+
+      function getCategoryLabel(catId) {
+        const found = CATEGORIES.find((c) => c.id === catId);
+        return found ? found.label : catId;
+      }
+
+      // Озвучка японского текста
+      function speakJapanese(text, btn) {
+        if (!("speechSynthesis" in window)) {
+          showToast("Озвучка не поддерживается вашим браузером");
+          return;
+        }
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = "ja-JP";
+        utter.rate = 0.92;
+        const voices = window.speechSynthesis.getVoices();
+        const jpVoice = voices.find((v) => v.lang.toLowerCase().includes("ja"));
+        if (jpVoice) utter.voice = jpVoice;
+
+        btn.classList.add("bg-zinc-900", "text-white");
+        utter.onend = () => btn.classList.remove("bg-zinc-900", "text-white");
+        utter.onerror = () => btn.classList.remove("bg-zinc-900", "text-white");
+        window.speechSynthesis.speak(utter);
+      }
+
+      // Отрисовка фильтров
+      function renderFilters() {
+        const container = $("categoryFilters");
+        container.innerHTML = CATEGORIES.map((cat) => {
+          const isActive = cat.id === selectedCategory;
+          return `
+            <button
+              type="button"
+              data-cat="${cat.id}"
+              class="px-2.5 py-1 rounded-full text-xs font-semibold transition ${
+                isActive
+                  ? "bg-zinc-900 text-white shadow-xs"
+                  : "bg-zinc-100 text-zinc-600 hover:bg-zinc-200 hover:text-zinc-900"
+              }"
+            >
+              ${cat.label}
+            </button>
+          `;
+        }).join("");
+
+        container.querySelectorAll("button").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            selectedCategory = btn.dataset.cat;
+            renderFilters();
+            renderSidebarList();
+          });
+        });
+      }
+
+      // Отрисовка списка таблиц слева
+      function renderSidebarList() {
+        const listEl = $("tableList");
+        const q = searchQuery.trim().toLowerCase();
+
+        const filtered = tables.filter((t) => {
+          const catMatch = selectedCategory === "All" || t.category === selectedCategory;
+          if (!catMatch) return false;
+          if (!q) return true;
+          const textBlob = [
+            t.title,
+            t.description,
+            getCategoryLabel(t.category),
+            ...t.rows.map((r) => `${stripTags(r.grammar)} ${stripTags(r.formation)} ${stripTags(r.meaning)} ${stripTags(r.jp)} ${r.ru}`)
+          ].join(" ").toLowerCase();
+          return textBlob.includes(q);
+        });
+
+        $("totalTablesBadge").textContent = `${tables.length} табл.`;
+        $("visibleCountLabel").textContent = `${filtered.length} из ${tables.length}`;
+
+        if (filtered.length === 0) {
+          listEl.innerHTML = `<div class="text-xs text-zinc-400 py-4 px-2">По запросу ничего не найдено</div>`;
+          return;
+        }
+
+        listEl.innerHTML = filtered.map((t) => {
+          const isSelected = t.id === activeTableId;
+          return `
+            <button
+              type="button"
+              data-table-id="${t.id}"
+              class="shrink-0 w-52 lg:w-full text-left px-3.5 py-2.5 rounded-xl flex items-center gap-3 transition ${
+                isSelected
+                  ? "bg-zinc-900 text-white shadow-md"
+                  : "bg-zinc-50 lg:bg-transparent hover:bg-zinc-100 text-zinc-800"
+              }"
+            >
+              <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${t.color}; ${isSelected ? 'box-shadow: 0 0 0 3px rgba(255,255,255,0.25);' : ''}"></span>
+              <div class="min-w-0 flex-1">
+                <div class="text-[10px] font-mono-code uppercase tracking-wider ${isSelected ? "text-zinc-400" : "text-zinc-400"}">
+                  ${escapeHtml(getCategoryLabel(t.category))}
+                </div>
+                <div class="text-xs font-bold truncate mt-0.5">${escapeHtml(t.title)}</div>
+              </div>
+            </button>
+          `;
+        }).join("");
+
+        listEl.querySelectorAll("button").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            activeTableId = btn.dataset.tableId;
+            renderSidebarList();
+            renderWorkspace(true);
+          });
+        });
+      }
+
+      // Отрисовка активной таблицы
+      function renderWorkspace(animate = false) {
+        const table = getActiveTable();
+        if (!table) return;
+
+        setAccentColor(table.color);
+
+        const pill = $("activeCategoryPill");
+        pill.textContent = getCategoryLabel(table.category);
+        pill.style.backgroundColor = table.color;
+
+        $("activeTableTitle").textContent = table.title;
+        $("activeTableDesc").textContent = table.description;
+        $("rowCountBadge").textContent = `Элементов: ${table.rows.length}`;
+
+        const tbody = $("grammarTableBody");
+        if (table.rows.length === 0) {
+          tbody.innerHTML = `
+            <tr>
+              <td colspan="6" class="py-10 px-6 text-center text-zinc-400 text-sm">
+                В этой таблице пока нет записей. Нажмите <b>«＋ Добавить строку»</b>, чтобы добавить первый элемент.
+              </td>
+            </tr>
+          `;
+        } else {
+          tbody.innerHTML = table.rows.map((r, idx) => {
+            const speechText = getCleanJapaneseForSpeech(r.jp);
+            return `
+              <tr class="hover:bg-zinc-50/70 transition-colors group">
+                <td data-col="1" class="py-4 px-5 font-jp font-bold text-base text-zinc-900 align-top border-r border-zinc-100">
+                  ${r.grammar}
+                </td>
+                <td data-col="2" class="py-4 px-5 text-xs sm:text-sm text-zinc-700 align-top border-r border-zinc-100">
+                  ${r.formation}
+                </td>
+                <td data-col="3" class="py-4 px-5 text-xs sm:text-sm text-zinc-700 font-medium align-top border-r border-zinc-100">
+                  ${r.meaning}
+                </td>
+                <td data-col="4" class="py-4 px-5 align-top border-r border-zinc-100">
+                  <div class="flex items-start justify-between gap-2">
+                    <div>
+                      <div class="font-jp text-base text-zinc-900 leading-loose">${r.jp}</div>
+                      <div class="text-xs text-zinc-500 mt-0.5">${escapeHtml(r.ru)}</div>
+                    </div>
+                    <button
+                      type="button"
+                      data-speak="${escapeHtml(speechText)}"
+                      class="shrink-0 w-7 h-7 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-zinc-600 flex items-center justify-center text-xs transition mt-1"
+                      title="Прослушать пример"
+                    >
+                      🔊
+                    </button>
+                  </div>
+                </td>
+                <td data-col="5" class="py-4 px-5 align-top border-r border-zinc-100">
+                  <a
+                    href="${escapeHtml(r.sourceUrl || "https://guidetojapanese.org/learn/")}"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="inline-flex items-center gap-1 font-mono-code text-xs font-semibold text-zinc-800 border-b-2 pb-0.5 hover:opacity-75 transition whitespace-nowrap"
+                    style="border-color: ${table.color};"
+                  >
+                    ${escapeHtml(r.sourceLabel || "Источник")} ↗
+                  </a>
+                </td>
+                <td data-col="6" class="py-4 px-3 align-top text-center">
+                  <div class="flex items-center justify-center gap-1">
+                    <button
+                      type="button"
+                      data-edit-row="${idx}"
+                      class="px-2 py-1 rounded-md bg-zinc-100 hover:bg-zinc-900 hover:text-white text-zinc-600 text-xs font-semibold transition"
+                      title="Редактировать"
+                    >
+                      ✎
+                    </button>
+                    <button
+                      type="button"
+                      data-del-row="${idx}"
+                      class="px-2 py-1 rounded-md bg-zinc-100 hover:bg-rose-500 hover:text-white text-zinc-600 text-xs font-semibold transition"
+                      title="Удалить"
+                    >
+                      ✕
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            `;
+          }).join("");
+        }
+
+        // Подсветка выделенной колонки при наведении курсора
+        const tableEl = $("grammarTable");
+        const clearColHighlight = () => {
+          tableEl.querySelectorAll(".col-hovered").forEach((el) => el.classList.remove("col-hovered"));
+          tableEl.querySelectorAll(".th-hovered").forEach((el) => el.classList.remove("th-hovered"));
+        };
+
+        tableEl.querySelectorAll("th[data-col], td[data-col]").forEach((cell) => {
+          cell.addEventListener("mouseenter", () => {
+            clearColHighlight();
+            const col = cell.dataset.col;
+            if (!col || col === "6") return;
+            tableEl.querySelectorAll(`th[data-col="${col}"]`).forEach((th) => th.classList.add("th-hovered"));
+            tableEl.querySelectorAll(`td[data-col="${col}"]`).forEach((td) => td.classList.add("col-hovered"));
+          });
+        });
+        tableEl.addEventListener("mouseleave", clearColHighlight);
+
+        // События внутри таблицы: озвучка, редактирование и удаление строк
+        tbody.querySelectorAll("[data-speak]").forEach((btn) => {
+          btn.addEventListener("click", () => speakJapanese(btn.dataset.speak, btn));
+        });
+
+        tbody.querySelectorAll("[data-edit-row]").forEach((btn) => {
+          btn.addEventListener("click", () => openRowEditor(Number(btn.dataset.editRow)));
+        });
+
+        tbody.querySelectorAll("[data-del-row]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const idx = Number(btn.dataset.delRow);
+            table.rows.splice(idx, 1);
+            saveTables();
+            renderWorkspace();
+            showToast("Строка удалена");
+          });
+        });
+
+        if (animate) {
+          const card = $("workspaceCard");
+          card.classList.remove("animate-pop");
+          void card.offsetWidth;
+          card.classList.add("animate-pop");
+        }
+      }
+
+      // Модальное окно редактирования таблицы
+      function openTableEditor(isNew) {
+        const table = isNew ? { title: "", category: "Basics", color: "#f43f5e", description: "" } : getActiveTable();
+        modalMode = { type: isNew ? "newTable" : "editTable" };
+
+        $("modalSubtitle").textContent = isNew ? "Новая таблица" : "Настройки таблицы";
+        $("modalTitle").textContent = isNew ? "Добавить грамматическую таблицу" : "Редактировать таблицу";
+
+        const catOptions = CATEGORIES.filter((c) => c.id !== "All")
+          .map((c) => `<option value="${c.id}" ${c.id === table.category ? "selected" : ""}>${c.label}</option>`)
+          .join("");
+
+        const colorSwatches = ACCENT_COLORS.map(
+          (c) => `<button type="button" data-swatch="${c}" class="w-6 h-6 rounded-full border-2 border-white shadow-sm" style="background:${c}"></button>`
+        ).join("");
+
+        $("editorFields").innerHTML = `
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-bold uppercase tracking-wider text-zinc-500 mb-1.5">Название таблицы</label>
+            <input name="title" type="text" required value="${escapeHtml(table.title)}" placeholder="Например: Счётные суффиксы (〜つ, 〜枚, 〜本)" class="w-full px-3.5 py-2.5 text-sm border border-zinc-200 rounded-xl focus:outline-none focus:border-zinc-900" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-zinc-500 mb-1.5">Тема / Раздел</label>
+            <select name="category" class="w-full px-3.5 py-2.5 text-sm border border-zinc-200 rounded-xl bg-white focus:outline-none focus:border-zinc-900">
+              ${catOptions}
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-zinc-500 mb-1.5">Цвет выделения</label>
+            <div class="flex items-center gap-2.5">
+              <input id="colorPickerInput" name="color" type="color" value="${escapeHtml(table.color)}" class="w-12 h-10 p-1 border border-zinc-200 rounded-xl cursor-pointer" />
+              <div class="flex items-center gap-1.5">${colorSwatches}</div>
+            </div>
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-bold uppercase tracking-wider text-zinc-500 mb-1.5">Краткое описание</label>
+            <textarea name="description" rows="2" required placeholder="Пояснение для учеников..." class="w-full px-3.5 py-2.5 text-sm border border-zinc-200 rounded-xl focus:outline-none focus:border-zinc-900">${escapeHtml(table.description)}</textarea>
+          </div>
+        `;
+
+        $("editorFields").querySelectorAll("[data-swatch]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            $("colorPickerInput").value = btn.dataset.swatch;
+          });
+        });
+
+        $("editorModal").classList.remove("hidden");
+      }
+
+      // Модальное окно добавления/редактирования строки
+      function openRowEditor(rowIndex = null) {
+        const isNew = rowIndex === null;
+        const table = getActiveTable();
+        const r = isNew
+          ? { grammar: "", formation: "", meaning: "", jp: "", ru: "", sourceLabel: "JLPT Sensei", sourceUrl: "https://jlptsensei.com/" }
+          : table.rows[rowIndex];
+
+        modalMode = { type: isNew ? "newRow" : "editRow", rowIndex };
+
+        $("modalSubtitle").textContent = isNew ? "Новая строка" : "Редактирование строки";
+        $("modalTitle").textContent = isNew ? "Добавить грамматический элемент" : "Изменить элемент";
+
+        $("editorFields").innerHTML = `
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-zinc-500 mb-1.5">Конструкция (яп.)</label>
+            <input name="grammar" type="text" required value="${escapeHtml(r.grammar)}" placeholder="Например: 〜ながら" class="w-full px-3.5 py-2 text-sm border border-zinc-200 rounded-xl focus:outline-none focus:border-zinc-900" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-zinc-500 mb-1.5">Образование</label>
+            <input name="formation" type="text" required value="${escapeHtml(r.formation)}" placeholder="2-я основа глагола + ながら" class="w-full px-3.5 py-2 text-sm border border-zinc-200 rounded-xl focus:outline-none focus:border-zinc-900" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-bold uppercase tracking-wider text-zinc-500 mb-1.5">Значение на русском</label>
+            <input name="meaning" type="text" required value="${escapeHtml(r.meaning)}" placeholder="делать два действия одновременно" class="w-full px-3.5 py-2 text-sm border border-zinc-200 rounded-xl focus:outline-none focus:border-zinc-900" />
+          </div>
+
+          <!-- Конструктор фуриганы -->
+          <div class="sm:col-span-2 p-3.5 rounded-xl bg-zinc-50 border border-zinc-200">
+            <div class="text-[11px] font-mono-code uppercase font-bold text-zinc-500 mb-2">
+              ✨ Вставить иероглиф с фуриганой в пример
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <input id="fgKanji" type="text" placeholder="Кандзи (напр. 音楽)" class="px-3 py-1.5 text-sm border border-zinc-200 rounded-lg bg-white" />
+              <input id="fgReading" type="text" placeholder="Хирагана (напр. おんがく)" class="px-3 py-1.5 text-sm border border-zinc-200 rounded-lg bg-white" />
+              <button type="button" id="btnInsertFg" class="px-3 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-semibold transition">
+                ＋ Вставить в пример
+              </button>
+            </div>
+          </div>
+
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-bold uppercase tracking-wider text-zinc-500 mb-1.5">Пример на японском (с фуриганой)</label>
+            <textarea id="jpExampleField" name="jp" rows="2" required placeholder="Введите фразу на японском..." class="w-full px-3.5 py-2 text-sm font-jp border border-zinc-200 rounded-xl focus:outline-none focus:border-zinc-900">${escapeHtml(r.jp)}</textarea>
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-bold uppercase tracking-wider text-zinc-500 mb-1.5">Перевод примера</label>
+            <input name="ru" type="text" required value="${escapeHtml(r.ru)}" placeholder="Перевод на русский язык..." class="w-full px-3.5 py-2 text-sm border border-zinc-200 rounded-xl focus:outline-none focus:border-zinc-900" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-zinc-500 mb-1.5">Название источника</label>
+            <input name="sourceLabel" type="text" required value="${escapeHtml(r.sourceLabel)}" placeholder="JLPT Sensei / Tae Kim" class="w-full px-3.5 py-2 text-sm border border-zinc-200 rounded-xl focus:outline-none focus:border-zinc-900" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-zinc-500 mb-1.5">Ссылка на источник</label>
+            <input name="sourceUrl" type="url" required value="${escapeHtml(r.sourceUrl)}" placeholder="https://..." class="w-full px-3.5 py-2 text-sm border border-zinc-200 rounded-xl focus:outline-none focus:border-zinc-900" />
+          </div>
+        `;
+
+        $("btnInsertFg").addEventListener("click", () => {
+          const kanji = $("fgKanji").value.trim();
+          const reading = $("fgReading").value.trim();
+          if (!kanji || !reading) {
+            showToast("Введите и кандзи, и чтение на хирагане");
+            return;
+          }
+          const area = $("jpExampleField");
+          const snippet = `<ruby>${kanji}<rt>${reading}</rt></ruby>`;
+          const pos = area.selectionStart ?? area.value.length;
+          area.value = area.value.slice(0, pos) + snippet + area.value.slice(pos);
+          $("fgKanji").value = "";
+          $("fgReading").value = "";
+          area.focus();
+          showToast("Фуригана добавлена");
+        });
+
+        $("editorModal").classList.remove("hidden");
+      }
+
+      // Обработка сохранения формы
+      $("editorForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        const vals = Object.fromEntries(fd.entries());
+
+        if (modalMode.type === "newTable") {
+          const newId = "custom-" + Date.now();
+          tables.unshift({
+            id: newId,
+            title: vals.title.trim(),
+            category: vals.category,
+            color: vals.color,
+            description: vals.description.trim(),
+            rows: []
+          });
+          activeTableId = newId;
+          saveTables();
+          $("editorModal").classList.add("hidden");
+          renderSidebarList();
+          renderWorkspace(true);
+          showToast("Новая таблица создана!");
+        } else if (modalMode.type === "editTable") {
+          const table = getActiveTable();
+          table.title = vals.title.trim();
+          table.category = vals.category;
+          table.color = vals.color;
+          table.description = vals.description.trim();
+          saveTables();
+          $("editorModal").classList.add("hidden");
+          renderSidebarList();
+          renderWorkspace(true);
+          showToast("Таблица обновлена!");
+        } else if (modalMode.type === "newRow" || modalMode.type === "editRow") {
+          const table = getActiveTable();
+          const rowObj = {
+            grammar: vals.grammar.trim(),
+            formation: vals.formation.trim(),
+            meaning: vals.meaning.trim(),
+            jp: vals.jp.trim(),
+            ru: vals.ru.trim(),
+            sourceLabel: vals.sourceLabel.trim(),
+            sourceUrl: vals.sourceUrl.trim()
+          };
+          if (modalMode.type === "newRow") {
+            table.rows.push(rowObj);
+          } else {
+            table.rows[modalMode.rowIndex] = rowObj;
+          }
+          saveTables();
+          $("editorModal").classList.add("hidden");
+          renderWorkspace();
+          showToast(modalMode.type === "newRow" ? "Строка добавлена!" : "Строка сохранена!");
+        }
+      });
+
+      // Инициализация всех кнопок интерфейса
+      $("searchInput").addEventListener("input", (e) => {
+        searchQuery = e.target.value;
+        renderSidebarList();
+      });
+
+      $("btnToggleFurigana").addEventListener("click", () => {
+        const isHidden = document.body.classList.toggle("hide-furigana");
+        $("furiganaText").textContent = isHidden ? "Фуригана: Выкл" : "Фуригана: Вкл";
+        $("furiganaDot").className = `w-2 h-2 rounded-full ${isHidden ? "bg-zinc-400" : "bg-emerald-500"}`;
+      });
+
+      $("btnNewTable").addEventListener("click", () => openTableEditor(true));
+      $("btnEditTable").addEventListener("click", () => openTableEditor(false));
+      $("btnAddRow").addEventListener("click", () => openRowEditor(null));
+
+      $("btnDeleteTable").addEventListener("click", () => {
+        if (tables.length <= 1) {
+          showToast("Нельзя удалить последнюю таблицу");
+          return;
+        }
+        const current = getActiveTable();
+        tables = tables.filter((t) => t.id !== current.id);
+        activeTableId = tables[0].id;
+        saveTables();
+        renderSidebarList();
+        renderWorkspace(true);
+        showToast(`Таблица «${current.title}» удалена`);
+      });
+
+      $("btnResetAll").addEventListener("click", () => {
+        tables = cloneData(INITIAL_TABLES);
+        activeTableId = tables[0].id;
+        saveTables();
+        renderFilters();
+        renderSidebarList();
+        renderWorkspace(true);
+        showToast("Восстановлены все стандартные таблицы JLPT N5");
+      });
+
+      $("btnOpenShare").addEventListener("click", () => {
+        $("shareModal").classList.remove("hidden");
+      });
+
+      $("btnCopyLink").addEventListener("click", () => {
+        const encoded = encodeTablesToUrl(tables);
+        const base = window.location.href.split("#")[0];
+        const shareUrl = `${base}#data=${encoded}`;
+
+        const temp = document.createElement("textarea");
+        temp.value = shareUrl;
+        document.body.appendChild(temp);
+        temp.select();
+        document.execCommand("copy");
+        document.body.removeChild(temp);
+
+        showToast("Ссылка с вашими таблицами скопирована!");
+      });
+
+      $("btnDownloadHtml").addEventListener("click", () => {
+        const docClone = document.documentElement.cloneNode(true);
+        const embedded = docClone.querySelector("#embeddedData");
+        if (embedded) embedded.textContent = JSON.stringify(tables);
+        docClone.querySelector("#editorModal")?.classList.add("hidden");
+        docClone.querySelector("#shareModal")?.classList.add("hidden");
+        docClone.querySelector("#sharedBanner")?.classList.add("hidden");
+
+        const htmlString = "<!doctype html>\n" + docClone.outerHTML;
+        const blob = new Blob([htmlString], { type: "text/html;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "japanese_grammar_n5_students.html";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast("Готовый HTML-файл скачан!");
+      });
+
+      // Закрытие модальных окон
+      document.querySelectorAll("[data-close]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          $(btn.dataset.close).classList.add("hidden");
+        });
+      });
+
+      ["editorModal", "shareModal"].forEach((modalId) => {
+        $(modalId).addEventListener("click", (e) => {
+          if (e.target.id === modalId) $(modalId).classList.add("hidden");
+        });
+      });
+
+      // Запуск приложения
+      tables = loadTables();
+      activeTableId = tables[0]?.id || "";
+
+      if (isSharedMode) {
+        $("sharedBanner").classList.remove("hidden");
+        $("btnSaveShared").addEventListener("click", () => {
+          saveTables();
+          isSharedMode = false;
+          $("sharedBanner").classList.add("hidden");
+          history.replaceState(null, "", window.location.pathname + window.location.search);
+          showToast("Подборка преподавателя сохранена!");
+        });
+        $("btnResetShared").addEventListener("click", () => {
+          isSharedMode = false;
+          $("sharedBanner").classList.add("hidden");
+          history.replaceState(null, "", window.location.pathname + window.location.search);
+          tables = loadTables();
+          activeTableId = tables[0]?.id || "";
+          renderFilters();
+          renderSidebarList();
+          renderWorkspace(true);
+        });
+      }
+
+      renderFilters();
+      renderSidebarList();
+      renderWorkspace();
+    })();
+  </script>
+</body>
+</html>
